@@ -1,8 +1,8 @@
 # Personal Task Manager
 
-> **Archived project (archiving in progress)**
+> **Archived project — December 2026**
 >
-> Task Manager was a personal full-stack planner built with Next.js, TypeScript, and Supabase to organize tasks, classes, reading, timers, and study analytics. It is no longer used or maintained, and the hosted deployment is to be shut down as part of archiving this project. Until that shutdown is completed, do not treat any previously hosted copy as a supported public demo or account system.
+> Task Manager was a personal full-stack planner built with Next.js, TypeScript, and Supabase to organize tasks, classes, reading, timers, and study analytics. It is no longer used or maintained. The hosted deployment has been retired and replaced with a static archive notice, and the Supabase project has been paused. There is no public demo or account system.
 >
 > This repository is preserved for portfolio review and possible future revival. The code is not actively maintained and dependencies may be stale. To run it yourself, create your own Supabase project, apply the migrations in `supabase/migrations` in filename order, disable public signups for private use, verify Row Level Security (RLS) is enabled with owner-only policies on every user-owned table, and provide your own values in `.env.local` (see `.env.example` for placeholders). Never commit real project URLs, keys, database passwords, exports, or personal task data. A publishable/anon key is browser configuration, not authorization: RLS policies and Auth settings are what protect the data.
 
