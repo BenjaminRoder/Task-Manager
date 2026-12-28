@@ -1,22 +1,30 @@
 # Personal Task Manager
 
-Private task management with Today, Tasks, Week, custom color categories, and Supabase-backed accounts. Momentum, Priority, and Deadline sorting remain independent of manual task priority. Completed tasks and soft-deleted records are retained. Persistent task timers and correctable session history are available. Prediction, analytics, reading, and calendar integration remain deferred.
+> **Archived project (archiving in progress)**
+>
+> Task Manager was a personal full-stack planner built with Next.js, TypeScript, and Supabase to organize tasks, classes, reading, timers, and study analytics. It is no longer used or maintained, and the hosted deployment is to be shut down as part of archiving this project. Until that shutdown is completed, do not treat any previously hosted copy as a supported public demo or account system.
+>
+> This repository is preserved for portfolio review and possible future revival. The code is not actively maintained and dependencies may be stale. To run it yourself, create your own Supabase project, apply the migrations in `supabase/migrations` in filename order, disable public signups for private use, verify Row Level Security (RLS) is enabled with owner-only policies on every user-owned table, and provide your own values in `.env.local` (see `.env.example` for placeholders). Never commit real project URLs, keys, database passwords, exports, or personal task data. A publishable/anon key is browser configuration, not authorization: RLS policies and Auth settings are what protect the data.
 
-See [BUILD_PLAN.md](BUILD_PLAN.md), [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md), and [AGENTS.md](AGENTS.md).
+Private task management with Today, Tasks, Week, custom color categories, and Supabase-backed accounts. Momentum, Priority, and Deadline sorting remain independent of manual task priority. Completed tasks and soft-deleted records are retained. Persistent task timers and correctable session history are available.
+
+See [BUILD_PLAN.md](BUILD_PLAN.md), [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md), and [AGENTS.md](AGENTS.md). Those documents are historical project records from active development.
 
 ## Set up Supabase (one time)
 
 1. Create a project at https://supabase.com/dashboard. Keep its database password private.
-2. Open the project's **SQL Editor**, create a query, paste the entire contents of `supabase/migrations/202609290001_milestone2.sql`, and run it **once**. Then run `supabase/migrations/202609300001_time_sessions.sql` once. Together these create the task/category/import and timer tables, constraints, indexes, triggers, RLS policies, and RPCs. Do not create tables manually. Use a fresh project/schema; subsequent schema changes should be new migrations.
-3. In **Authentication → Sign In / Providers**, enable Email/password. Disable public signups for this private application. Under **Authentication → Users → Add user → Create new user**, create your email/password account and mark the email confirmed. There is intentionally no public registration or password-reset UI; manage the private account in the dashboard.
-4. Copy the project URL and **publishable** API key from the project's Connect/API settings. Never use a secret or service-role key. Create `.env.local` in the inner repository (next to `package.json`):
+2. Apply every file in `supabase/migrations` to a fresh project/schema, in filename order, each exactly **once** (SQL Editor paste-and-run, or the CLI workflow below). Together they create the tables, constraints, indexes, triggers, RLS policies, and RPCs. Do not create tables manually, and do not replay migrations against a project that already has them.
+3. In **Authentication → Sign In / Providers**, enable Email/password and **disable public signups** for this private application. Under **Authentication → Users → Add user → Create new user**, create your email/password account and mark the email confirmed. There is intentionally no public registration or password-reset UI; manage the private account in the dashboard. Keep redirect URLs limited to origins you actually run.
+4. Copy the project URL and **publishable** API key from the project's Connect/API settings. Never use a secret or service-role key in this app or commit one anywhere. Create `.env.local` next to `package.json`:
 
    ```dotenv
-   NEXT_PUBLIC_SUPABASE_URL=
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
    ```
 
-   Fill those values with your project's URL and publishable key. `.env.local` is ignored by Git. `.env.example` contains only the expected variable names. These two values are intentionally public browser configuration; the user's session and database RLS authorize data access. Restart development after changing them; rebuild production because Next.js embeds public environment variables at build time.
+   Replace the placeholders with your project's URL and publishable key. `.env.local` is ignored by Git; `.env.example` contains placeholders only and must stay that way. These two values are browser configuration, not authorization: the user's session plus database RLS authorize data access, so RLS must be enabled with owner-only policies on every user-owned table before the app is exposed anywhere. Restart development after changing them; rebuild production because Next.js embeds public environment variables at build time.
+
+   Before exposing any deployment, verify in your own Supabase project: RLS enabled on every public table, no broad `anon` grants, RPCs reviewed, public signups disabled, and unused Auth providers off. Migration files describe intent; only the hosted project's actual settings prove its state.
 5. Run the app and sign in. If you have old browser data, use the **same browser profile and exact origin** (hostname and port) used previously, then choose **Import local data** before creating conflicting categories. A new account without local data starts empty: use **Manage categories** to create a category, then add tasks.
 
 The auth integration follows the [Supabase Next.js SSR guide](https://supabase.com/docs/guides/auth/server-side/creating-a-client?framework=nextjs). Password sign-in requires no email redirect callback. `@supabase/ssr` maintains session cookies; `proxy.ts` refreshes/verifies claims. The browser verifies the active Auth user before repository operations. Sign-out removes the workspace from the UI. Account changes remount it so previous-account tasks and forms are discarded.
@@ -32,14 +40,13 @@ npx supabase link --project-ref YOUR_PROJECT_REF
 npx supabase db push
 ```
 
-Choose either SQL Editor or CLI for the initial application. If you already ran this exact migration in the SQL Editor and then adopt CLI tracking, mark both already-applied migrations after linking:
+Choose either SQL Editor or CLI for the initial application. If you already ran some migrations in the SQL Editor and then adopt CLI tracking, mark each already-applied migration after linking, for example:
 
 ```powershell
 npx supabase migration repair 202609290001 --status applied
-npx supabase migration repair 202609300001 --status applied
 ```
 
-Repair only migrations actually applied to that project; do not run either SQL file twice. Never commit CLI credentials. The CLI stores ignored local state under `supabase/.temp`.
+Repair only migrations actually applied to that project; do not run any SQL file twice. Never commit CLI credentials. The CLI stores ignored local state under `supabase/.temp`.
 
 ## Run locally
 
@@ -135,3 +142,7 @@ Events and weekly class series are implemented locally, with retained archive/re
 Migration order after reconciling the existing Analytics migration is `202610040002_task_due_time.sql` then `202610050001_calendar_events_classes.sql`. **Both are authored/local-tested and NOT applied to hosted.** The latter adds owner-protected `calendar_events` and `recurring_class_patterns`; neither allows hard DELETE. No environment-variable changes are required. Do not run this branch's new writes against an unmigrated hosted schema. Application, API-schema refresh and signed-in dev-account persistence/ownership acceptance require a separately authorized step; do not replay applied migrations.
 
 Local checks passed: lint, typecheck, 112 tests, production build, and `npm run test:classification-ui`, `npm run test:reading-ui`, `npm run test:analytics-ui`. Embedded PostgreSQL exercises the actual migration chain and production adapters with a local SQL transport; browser fixtures are explicitly synthetic and do not establish hosted acceptance. See the dated Phase 2 checkpoint in BUILD_PLAN.md for exact files, evidence and remaining limitations. No commit, push, merge, deployment or hosted operation occurred.
+
+## License
+
+All rights reserved. This code is shared publicly for portfolio review; reuse, redistribution, or commercial use requires permission.
